@@ -10,7 +10,31 @@ public class GenericUtils {
     public static <T extends Comparable<T>> List<T> merge(
             PackageStore<? extends T> a, PackageStore<? extends T> b) {
         List<T> result = new ArrayList<>();
-        // TODO
+        List<? extends T> left = (a == null) ? List.of() : a.inOrder();
+        List<? extends T> right = (b == null) ? List.of() : b.inOrder();
+
+        int i = 0;
+        int j = 0;
+
+        while (i < left.size() && j < right.size()) {
+            T itemA = left.get(i);
+            T itemB = right.get(j);
+            if (itemA.compareTo(itemB) <= 0) {
+                result.add(itemA);
+                i++;
+            } else {
+                result.add(itemB);
+                j++;
+            }
+        }
+
+        while (i < left.size()) {
+            result.add(left.get(i++));
+        }
+        while (j < right.size()) {
+            result.add(right.get(j++));
+        }
+
         return result;
     }
 }

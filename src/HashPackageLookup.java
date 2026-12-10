@@ -12,26 +12,101 @@ public class HashPackageLookup<K, V> implements PackageLookup<K, V> {
 
     @SuppressWarnings("unchecked")
     public HashPackageLookup(int initialCapacity) {
-        buckets = new Entry[initialCapacity];
+        int cap = Math.max(1, initialCapacity);
+        buckets = new Entry[cap];
     }
 
     private int bucketIndex(K key) {
-        // TODO: derive a bucket index from key.hashCode(); handle negative hash codes
-        // (the test includes a key whose hashCode is Integer.MIN_VALUE — Math.abs won't save you)
-        return 0;
+        if (key == null) {
+            return 0;
+        }
+        return (key.hashCode() & 0x7fffffff) % buckets.length;
     }
 
     @Override
     public void put(K key, V value) {
-        // TODO: insert or update; call resize() if load factor exceeded
+        if (key == null) {
+            return;
+        }
+        if ((double) (size + 1) / buckets.length > MAX_LOAD_FACTOR) {
+            resize();
+        }
+        int idx = bucketIndex(key);
+        Entry<K, V> curr = buckets[idx];
+        while (curr != null) {
+            if (key.equals(curr.key)) {
+                curr.value = value;
+                return;
+            }
+            curr = curr.next;
+        }
+        Entry<K, V> newEntry = new Entry<>(key, value);
+        newEntry.next = buckets[idx];
+        buckets[idx] = newEntry;
+        size++;
     }
 
+    @SuppressWarnings("unchecked")
     private void resize() {
-        // TODO: double the bucket array, rehash every existing entry into it
+        Entry<K, V>[] oldBuckets = buckets;
+        buckets = new Entry[oldBuckets.length * 2];
+        size = 0;
+        for (Entry<K, V> head : oldBuckets) {
+            Entry<K, V> curr = head;
+            while (curr != null) {
+                put(curr.key, curr.value);
+                curr = curr.next;
+            }
+        }
     }
 
-    @Override public V get(K key) { /* TODO */ return null; }
-    @Override public boolean containsKey(K key) { /* TODO */ return false; }
-    @Override public V remove(K key) { /* TODO */ return null; }
-    @Override public int size() { return size; }
+    @Override
+    public V get(K key) {
+        if (key == null) {
+            return null;
+        }
+        int idx = bucketIndex(key);
+        Entry<K, V> curr = buckets[idx];
+        while (curr != null) {
+            if (key.equals(curr.key)) {
+                return curr.value;
+            }
+            curr = curr.next;
+        }
+        return null;
+    }
+
+    @Override
+    public boolean containsKey(K key) {
+        return get(key) != null;
+    }
+
+    @Override
+    public V remove(K key) {
+        if (key == null) {
+            return null;
+        }
+        int idx = bucketIndex(key);
+        Entry<K, V> curr = buckets[idx];
+        Entry<K, V> prev = null;
+        while (curr != null) {
+            if (key.equals(curr.key)) {
+                if (prev == null) {
+                    buckets[idx] = curr.next;
+                } else {
+                    prev.next = curr.next;
+                }
+                size--;
+                return curr.value;
+            }
+            prev = curr;
+            curr = curr.next;
+        }
+        return null;
+    }
+
+    @Override
+    public int size() {
+        return size;
+    }
 }

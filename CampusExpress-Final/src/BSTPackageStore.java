@@ -15,22 +15,74 @@ public class BSTPackageStore<T extends Comparable<T>> implements PackageStore<T>
 
     @Override
     public void insert(T item) {
-        // TODO: standard BST insert; ignore (do not throw) duplicate keys
-        // Tip: an iterative insert can't overflow the stack when items arrive in sorted order.
+        if (item == null) {
+            return;
+        }
+        if (root == null) {
+            root = new Node<>(item);
+            size++;
+            return;
+        }
+        Node<T> current = root;
+        while (true) {
+            int cmp = item.compareTo(current.data);
+            if (cmp == 0) {
+                return;
+            } else if (cmp < 0) {
+                if (current.left == null) {
+                    current.left = new Node<>(item);
+                    size++;
+                    return;
+                }
+                current = current.left;
+            } else {
+                if (current.right == null) {
+                    current.right = new Node<>(item);
+                    size++;
+                    return;
+                }
+                current = current.right;
+            }
+        }
     }
 
     @Override
     public boolean contains(T item) {
-        // TODO
+        if (item == null) {
+            return false;
+        }
+        Node<T> current = root;
+        while (current != null) {
+            int cmp = item.compareTo(current.data);
+            if (cmp == 0) {
+                return true;
+            } else if (cmp < 0) {
+                current = current.left;
+            } else {
+                current = current.right;
+            }
+        }
         return false;
     }
 
     @Override
     public List<T> inOrder() {
-        // TODO: return items in sorted order
-        return new ArrayList<>();
+        List<T> result = new ArrayList<>();
+        inOrderHelper(root, result);
+        return result;
+    }
+
+    private void inOrderHelper(Node<T> node, List<T> result) {
+        if (node == null) {
+            return;
+        }
+        inOrderHelper(node.left, result);
+        result.add(node.data);
+        inOrderHelper(node.right, result);
     }
 
     @Override
-    public int size() { return size; }
+    public int size() {
+        return size;
+    }
 }
